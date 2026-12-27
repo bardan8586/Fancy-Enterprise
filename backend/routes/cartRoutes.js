@@ -44,7 +44,7 @@ router.post("/", async (req, res) => {
         cart.products.push({
           productId,
           name: product.name,
-          image: product.images[0].url,
+          image: product.images?.[0]?.url || "",
           price: product.price,
           size,
           color,
@@ -68,7 +68,7 @@ router.post("/", async (req, res) => {
           {
             productId,
             name: product.name,
-            image: product.images[0].url,
+            image: product.images?.[0]?.url || "",
             price: product.price,
             size,
             color,
@@ -171,7 +171,7 @@ router.get("/", async (req, res) => {
     if (cart) {
       res.json(cart);
     } else {
-      res.status(404).json({ message: "Cart not found" });
+      res.json({ products: [], totalPrice: 0, user: userId || undefined, guestId });
     }
   } catch (error) {
     console.error(error);

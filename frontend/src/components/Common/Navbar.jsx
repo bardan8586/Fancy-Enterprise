@@ -6,21 +6,29 @@ import {
   HiOutlineHeart,
 } from "react-icons/hi2";
 import { IoMdClose } from "react-icons/io";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import SearchBar from "./SearchBar";
 import FancyLogo from "../../assets/800w-V5Jc3vwV1Wk.webp";
 import CartDrawer from "../Layout/CartDrawer";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchWishlist } from "../../redux/slices/wishlistSlice";
 
 const Navbar = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const [navDrawerOpen, setNavDrawerOpen] = useState(false);
 
+  const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const { cart } = useSelector((state) => state.cart);
   const { items: wishlistItems } = useSelector((state) => state.wishlist);
+
+  useEffect(() => {
+    if (user) {
+      dispatch(fetchWishlist());
+    }
+  }, [user, dispatch]);
 
   //get the cart item count from the cart
   const cartItemCount =

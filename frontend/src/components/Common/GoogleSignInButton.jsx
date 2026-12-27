@@ -7,6 +7,9 @@ const GoogleSignInButton = ({ onSuccess }) => {
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
+    if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {
+      return;
+    }
     // Load Google Identity Services script
     if (!googleScriptLoaded.current) {
       const script = document.createElement("script");
@@ -79,6 +82,10 @@ const GoogleSignInButton = ({ onSuccess }) => {
       // Cleanup if needed
     };
   }, [onSuccess]);
+
+  if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {
+    return null;
+  }
 
   return (
     <div 

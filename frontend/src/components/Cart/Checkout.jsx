@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { createCheckout } from "../../redux/slices/checkoutSlice";
 import { toast } from "sonner";
 import axios from "axios";
+import { API_BASE_URL } from "../../config/api";
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -75,7 +76,7 @@ const Checkout = () => {
 
     try {
       const response = await axios.put(
-        `${import.meta.env.VITE_BACKEND_URL}/api/checkout/${checkoutId}/pay`,
+        `${API_BASE_URL}/api/checkout/${checkoutId}/pay`,
         { paymentStatus: "paid", paymentDetails: details },
         {
           headers: {
@@ -106,7 +107,7 @@ const Checkout = () => {
     try {
       await axios.post(
         `${
-          import.meta.env.VITE_BACKEND_URL
+          API_BASE_URL
         }/api/checkout/${checkoutId}/finalize`,
         {},
         {
@@ -268,12 +269,35 @@ const Checkout = () => {
               </button>
             ) : (
               <div>
-                <h3 className="mb-4 text-lg">Pay with Paypal</h3>
-                <PayPalButton
-                  amount={cart.totalPrice}
-                  onSuccess={handlePaymentSuccess}
-                  onError={(err) => alert("Payment failed. Try again.")}
-                />
+                <h3 className="mb-4 text-lg">Payment</h3>
+                {import.meta.env.VITE_PAYPAL_CLIENT_ID ? (
+                  <PayPalButton
+                    amount={cart.totalPrice}
+                    onSuccess={handlePaymentSuccess}
+                    onError={() => toast.error("Payment failed. Try again.")}
+                  />
+                ) : (
+                  <div className="space-y-3">
+                    <p className="text-sm text-gray-600">
+                      PayPal is not configured for this demo. Placing the order
+                      records payment status in the app only. Provider webhooks
+                      are not implemented.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handlePaymentSuccess({
+                          id: `demo-${checkoutId}`,
+                          status: "recorded",
+                          provider: "none",
+                        })
+                      }
+                      className="w-full py-3 text-white bg-black rounded"
+                    >
+                      Place order
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
+import { API_BASE_URL } from "../../config/api";
 
 // Async Thunk to Fetch Products by Collection and optional Filters
 export const fetchProductsByFilters = createAsyncThunk(
@@ -33,7 +34,7 @@ export const fetchProductsByFilters = createAsyncThunk(
     if (limit) query.append("limit", limit);
 
     const response = await axios.get(
-      `${import.meta.env.VITE_BACKEND_URL}/api/products?${query.toString()}`
+      `${API_BASE_URL}/api/products?${query.toString()}`
     );
     return response.data;
   }
@@ -44,7 +45,7 @@ export const fetchProductDetails = createAsyncThunk(
   "products/fetchProductDetails",
   async (id) => {
     const response = await axios.get(
-      `${import.meta.env.VITE_BACKEND_URL}/api/products/${id}`
+      `${API_BASE_URL}/api/products/${id}`
     );
     return response.data;
   }
@@ -55,7 +56,7 @@ export const updateProduct = createAsyncThunk(
   "products/updateProduct",
   async ({ id, productData }) => {
     const response = await axios.put(
-      `${import.meta.env.VITE_BACKEND_URL}/api/products/${id}`,
+      `${API_BASE_URL}/api/products/${id}`,
       productData,
       {
         headers: {
@@ -72,7 +73,7 @@ export const fetchSimilarProducts = createAsyncThunk(
   "products/fetchSimilarProducts",
   async ({ id }) => {
     const response = await axios.get(
-      `${import.meta.env.VITE_BACKEND_URL}/api/products/similar/${id}`
+      `${API_BASE_URL}/api/products/similar/${id}`
     );
     return response.data;
   }
@@ -133,7 +134,7 @@ const productsSlice = createSlice({
       })
       .addCase(fetchProductsByFilters.rejected, (state, action) => {
         state.loading = false;
-        state.error - action.error.message;
+        state.error = action.error.message;
       })
       //  Handle fetching single product details
       .addCase(fetchProductDetails.pending, (state) => {
@@ -168,16 +169,13 @@ const productsSlice = createSlice({
         state.error = action.error.message;
       })
       .addCase(fetchSimilarProducts.pending, (state) => {
-        state.loading = true;
-        state.error = null;
+        state.similarProducts = [];
       })
       .addCase(fetchSimilarProducts.fulfilled, (state, action) => {
-        state.loading = false;
-        state.similarProducts = action.payload;
+        state.similarProducts = Array.isArray(action.payload) ? action.payload : [];
       })
-      .addCase(fetchSimilarProducts.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message;
+      .addCase(fetchSimilarProducts.rejected, (state) => {
+        state.similarProducts = [];
       });
   },
 });

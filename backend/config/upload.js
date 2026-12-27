@@ -2,7 +2,7 @@ const multer = require('multer');
 const sharp = require('sharp');
 const path = require('path');
 const fs = require('fs').promises;
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID } = require('crypto');
 
 // Create uploads directory if it doesn't exist
 const ensureUploadsDir = async () => {
@@ -31,7 +31,7 @@ const storage = multer.diskStorage({
   },
   filename: (req, file, cb) => {
     // Generate unique filename with original extension
-    const uniqueId = uuidv4();
+    const uniqueId = randomUUID();
     const ext = path.extname(file.originalname);
     cb(null, `${uniqueId}${ext}`);
   }

@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import { clearExpiredAuth } from "./authSlice";
+import { API_BASE_URL } from "../../config/api";
 
 // Async thunk to create a checkout session
 export const createCheckout = createAsyncThunk(
@@ -8,7 +9,7 @@ export const createCheckout = createAsyncThunk(
   async (checkoutdata, { rejectWithValue, dispatch }) => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_BACKEND_URL}/api/checkout`,
+        `${API_BASE_URL}/api/checkout`,
         checkoutdata,
         {
           headers: {
@@ -51,7 +52,7 @@ const checkoutSlice = createSlice({
       })
       .addCase(createCheckout.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload.message;
+        state.error = action.payload?.message || "Checkout failed";
       });
   },
 });

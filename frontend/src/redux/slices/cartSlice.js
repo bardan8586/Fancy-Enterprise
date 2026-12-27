@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
+import { API_BASE_URL } from "../../config/api";
 
 // Helper function to load cart from localStorage
 const loadCartFromStorage = () => {
@@ -18,7 +19,7 @@ export const fetchCart = createAsyncThunk(
   async ({ userId, guestId }, { rejectWithValue }) => {
     try {
       const response = await axios.get(
-        `${import.meta.env.VITE_BACKEND_URL}/api/cart`,
+        `${API_BASE_URL}/api/cart`,
         {
           params: { userId, guestId },
         }
@@ -26,7 +27,7 @@ export const fetchCart = createAsyncThunk(
       return response.data;
     } catch (error) {
       console.error(error);
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(error.response?.data || { message: "Failed to fetch cart" });
     }
   }
 );
@@ -40,7 +41,7 @@ export const addToCart = createAsyncThunk(
   ) => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_BACKEND_URL}/api/cart`,
+        `${API_BASE_URL}/api/cart`,
         {
           productId,
           quantity,
@@ -66,7 +67,7 @@ export const updateCartItemQuantity = createAsyncThunk(
   ) => {
     try {
       const response = await axios.put(
-        `${import.meta.env.VITE_BACKEND_URL}/api/cart`,
+        `${API_BASE_URL}/api/cart`,
         {
           productId,
           quantity,
@@ -90,7 +91,7 @@ export const removeFromCart = createAsyncThunk(
     try {
       const response = await axios({
         method: "DELETE",
-        url: `${import.meta.env.VITE_BACKEND_URL}/api/cart`,
+        url: `${API_BASE_URL}/api/cart`,
         data: { productId, guestId, userId, size, color },
       });
       return response.data;
@@ -106,7 +107,7 @@ export const mergeCart = createAsyncThunk(
   async ({ guestId, user }, { rejectWithValue }) => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_BACKEND_URL}/api/cart/merge`,
+        `${API_BASE_URL}/api/cart/merge`,
         { guestId, user },
         {
           headers: {

@@ -22,27 +22,41 @@ const createRateLimit = (windowMs, max, message) => {
   });
 };
 
-// Environment-based rate limiting
-const isDevelopment = process.env.NODE_ENV === 'development';
+const isDevelopment = () => process.env.NODE_ENV === "development";
 
-// General API rate limiting
-const generalLimiter = createRateLimit(
-  15 * 60 * 1000, // 15 minutes
-  isDevelopment ? 10000 : 100, // Development: 10000, Production: 100 requests per windowMs
-  "Too many requests from this IP, please try again later"
-);
+// General API rate limiting. Production stays capped, but high enough for a live demo.
+const generalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: () => (isDevelopment() ? 10000 : 1000),
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.status(429).json({
+      success: false,
+      message: "Too many requests from this IP, please try again later",
+      retryAfter: Math.ceil((15 * 60 * 1000) / 1000),
+    });
+  },
+});
 
-// Strict rate limiting for auth endpoints
-const authLimiter = createRateLimit(
-  15 * 60 * 1000, // 15 minutes
-  isDevelopment ? 50 : 5, // Development: 50, Production: 5 requests per windowMs
-  "Too many authentication attempts, please try again later"
-);
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: () => (isDevelopment() ? 50 : 30),
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.status(429).json({
+      success: false,
+      message: "Too many authentication attempts, please try again later",
+      retryAfter: Math.ceil((15 * 60 * 1000) / 1000),
+    });
+  },
+});
 
 // Payment rate limiting
 const paymentLimiter = createRateLimit(
   15 * 60 * 1000, // 15 minutes
-  10, // limit each IP to 10 payment requests per windowMs
+  40, // enough for demo checkout retries
   "Too many payment attempts, please try again later"
 );
 

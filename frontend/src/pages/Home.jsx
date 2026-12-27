@@ -9,6 +9,7 @@ import ProductGrid from "../components/Products/ProductGrid";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchProductsByFilters } from "../redux/slices/productsSlice";
 import axios from "axios";
+import { API_BASE_URL } from "../config/api";
 
 const Home = () => {
   const dispatch = useDispatch();
@@ -20,7 +21,6 @@ const Home = () => {
     dispatch(
       fetchProductsByFilters({
         gender: "Women",
-        category: "Bottom Wear",
         limit: 8,
       })
     );
@@ -28,7 +28,7 @@ const Home = () => {
     const fetchBestSeller = async () => {
       try {
         const response = await axios.get(
-          `${import.meta.env.VITE_BACKEND_URL}/api/products/best-seller`
+          `${API_BASE_URL}/api/products/best-seller`
         );
         setBestSellerProduct(response.data);
       } catch (error) {
@@ -54,7 +54,7 @@ const Home = () => {
 
       <div className="container mx-auto">
         <h2 className="mb-4 text-3xl font-bold text-center">
-          Top Wears for Women
+          Featured for Women
         </h2>
         <ProductGrid products={products} loading={loading} error={error} />
       </div>

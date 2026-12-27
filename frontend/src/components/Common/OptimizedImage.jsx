@@ -21,6 +21,14 @@ const OptimizedImage = ({
     src: src
   });
 
+  useEffect(() => {
+    setImageState({
+      loaded: false,
+      error: false,
+      src,
+    });
+  }, [src]);
+
   const { ref, inView } = useInView({
     threshold: 0.1,
     triggerOnce: true,

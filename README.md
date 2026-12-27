@@ -1,107 +1,159 @@
 # Fancy Enterprise
 
-![Fancy Enterprise logo](frontend/public/fancy-logo.webp)
+Fancy Enterprise is a full-stack e-commerce demo: React, Redux Toolkit, Express, MongoDB, and JWT auth.
 
-Fancy Enterprise is a full-stack e-commerce application built with React (Vite), Redux Toolkit, Express and MongoDB.
+The previous public demo at `https://d1byhkw9eqezvg.cloudfront.net/` no longer connects. The current hosted frontend is `https://fancy-enterprise.vercel.app`. It still needs a working API and database before a founder demo.
 
----
+## What works in the app
 
-Core features
+- Product catalog, search, collections, and product details
+- Guest and logged-in carts
+- Register, login, and JWT-protected profile routes
+- Checkout records payment method and status in the app
 
-- Product catalog and search (`GET /api/products`)
-- Product CRUD (admin-protected)
-- User accounts and JWT authentication
-- Cart and checkout workflow (Checkout → Order)
-- Image upload and processing pipeline (multer → sharp; optional Cloudinary upload)
-- Seed scripts for development data
-- Tests: Jest + Supertest (backend), Vitest (frontend)
+## Payments
 
+Payment provider integrations are not implemented server-side. The backend records payment method and status, but Stripe and PayPal provider webhooks are not implemented. Live card charging needs provider SDKs and webhook handling before real payments.
 
-Architecture
+If `VITE_PAYPAL_CLIENT_ID` is set, checkout can show the PayPal button. That client flow still does not add server webhook verification.
 
-```mermaid
-flowchart LR
-  Browser[React SPA] --> API[Express API]
-  API --> DB[MongoDB]
-  API --> Upload[Image pipeline]
-  Upload --> Cloudinary[Cloudinary]
-```
+## Local setup
 
-
-Implementation notes
-
-- Frontend: React 19, Vite, Redux Toolkit, React Router v7, Tailwind CSS. Entry: `frontend/src/main.jsx` → `frontend/src/App.jsx`.
-- Backend: Node.js, Express 5, Mongoose. Routes organized under `backend/routes/` and middleware under `backend/middleware/`.
-- Auth: JWT tokens validated in `backend/middleware/authMiddleware.js`. Passwords hashed with bcrypt.
-- Security: helmet, input sanitization, express-rate-limit, CORS and morgan logging are used in server bootstrap.
-- Image pipeline: Cloudinary stream upload implemented in upload routes (requires CLOUDINARY_* env vars); local processing uses sharp via `config/upload`.
-- Seeders: `backend/seeder.js` and related files populate sample data for development.
-
-
-Quick start
-
-1. Clone
-
-```bash
-git clone git@github.com:bardan8586/Fancy-Enterprise.git
-cd Fancy-Enterprise
-```
+1. Start MongoDB locally, or set `MONGODB_URI` to a reachable MongoDB database.
 
 2. Backend
 
 ```bash
 cd backend
-cp env.example .env
-# set MONGODB_URI and JWT_SECRET and any provider keys if used
+cp .env.example .env
+# set MONGODB_URI and JWT_SECRET
 npm install
-npm run seed   # optional: populate sample data
+npm run seed
 npm start
 ```
+
+The API listens on `http://localhost:3000`. Health check: `http://localhost:3000/health`.
 
 3. Frontend
 
 ```bash
 cd frontend
-cp env.example .env
+cp .env.example .env
 npm install
 npm run dev
-# open http://localhost:5173
 ```
 
+Open `http://localhost:5173`.
 
-Environment variables
+### Demo accounts created by the seeder
 
-See `backend/env.example` and `frontend/env.example`. Examples in the repository include (development):
+- Customer: `demo@example.com` / `Demo1234`
+- Admin: `admin@example.com` / `123456`
 
-- MONGODB_URI
-- JWT_SECRET
-- PORT
-- CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET (optional)
-- SENDGRID_API_KEY / MAILGUN_API_KEY (optional)
+These are local seed accounts, not production secrets.
 
+## Environment variables
 
-Limitations and notes
+Use the placeholder files only. Do not commit real `.env` files.
 
-- Payment provider integrations (Stripe/PayPal/etc.) are not implemented server-side. The backend records payment method and status but provider-specific server SDK/webhook handling must be added for live payments.
-- Production hardening is required before public deployment: secret management, webhook signature verification, tighter CSP/HSTS, and monitoring.
-- The repository contains a project logo under `frontend/public/` but no curated UI screenshots. Add screenshots to `docs/screenshots/` if desired.
+- Root: `.env.example`
+- Backend: `backend/.env.example`
+- Frontend: `frontend/.env.example`
 
+Required backend values:
 
-Project layout (high level)
+- `MONGODB_URI`
+- `JWT_SECRET`
+- `PORT`
+- `FRONTEND_URL` in production, for CORS
+- `NODE_ENV`
 
+Optional:
+
+- `SEED_ON_START=true` seeds sample products and demo users when the catalog is empty
+- `FRONTEND_URLS` comma-separated extra CORS origins
+- Cloudinary, email, and Google keys
+
+Required frontend value:
+
+- `VITE_BACKEND_URL` API origin with no trailing slash
+
+Optional frontend values:
+
+- `VITE_GOOGLE_CLIENT_ID`
+- `VITE_PAYPAL_CLIENT_ID`
+
+## Deploy on free hosts
+
+This repo already has a Vercel frontend and a Render API. Do not create paid services for the demo.
+
+### 1. Database
+
+Create a free MongoDB Atlas cluster, allow Render IPs (or `0.0.0.0/0` for a demo), and copy the connection string.
+
+The current Render API fails because `cluster0.i9ke73s.mongodb.net` no longer has a MongoDB SRV record. Update `MONGODB_URI` on Render after the new cluster exists.
+
+### 2. Backend on Render
+
+Existing service: `fancy-enterprise-api`
+
+- Root directory: `backend`
+- Build command: `npm install`
+- Start command: `npm start`
+- Health check path: `/health`
+
+Environment variables:
+
+- `MONGODB_URI` = Atlas connection string
+- `JWT_SECRET` = long random string
+- `NODE_ENV` = `production`
+- `FRONTEND_URL` = `https://fancy-enterprise.vercel.app`
+- `SEED_ON_START` = `true` for the first boot of an empty database
+- `PORT` is provided by Render
+
+After the first successful seed, set `SEED_ON_START` back to `false` if you do not want empty-catalog seeding on later boots. The seed helper does not wipe a catalog that already has products.
+
+### 3. Frontend on Vercel
+
+Existing project: `fancy-enterprise`
+
+- Root directory: `frontend`
+- Framework: Vite
+- Build command: `npm run build`
+- Output directory: `dist`
+
+Environment variables:
+
+- `VITE_BACKEND_URL` = `https://fancy-enterprise-api.onrender.com`
+- Optional: `VITE_GOOGLE_CLIENT_ID`, `VITE_PAYPAL_CLIENT_ID`
+
+`frontend/vercel.json` rewrites client routes to `index.html`. Without that rewrite, `/login` and collection URLs return 404.
+
+Redeploy the frontend after changing `VITE_BACKEND_URL`, because Vite bakes that value in at build time.
+
+### 4. After both deploys
+
+1. Open `https://fancy-enterprise-api.onrender.com/health` and confirm `"success": true`.
+2. Open `https://fancy-enterprise.vercel.app`.
+3. Browse a collection, open a product, add to cart, register or log in with the seed customer.
+
+Render free services sleep after idle time. The first API request after sleep can take up to a minute.
+
+## Tests
+
+```bash
+cd backend
+npm test
 ```
-frontend/   # React app (Vite)
-backend/    # Express API, routes/, models/, middleware/
-docs/       # deployment & design notes
+
+```bash
+cd frontend
+npm test -- --run
 ```
 
+## Limitations
 
-Testing
-
-- Backend tests: Jest + Supertest (see `backend/package.json`)
-- Frontend tests: Vitest (see `frontend/package.json`)
-
-
-Acknowledgements
-
-This README documents implementation details found in the repository (routes, models, middleware, env examples and package files). No source code was modified here.
+- Payments are recorded in the app. Stripe and PayPal provider webhooks are not implemented.
+- Google Sign-In needs matching Google client IDs on the frontend and backend.
+- Image upload to Cloudinary needs Cloudinary keys. Catalog seed images use public URLs.
+- Production still needs secret management, monitoring, and tighter security headers before a public store launch.

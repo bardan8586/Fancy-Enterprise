@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
+import { API_BASE_URL } from "../../config/api";
 
 // Check if stored token is expired and clear if needed
 const checkTokenExpiration = () => {
@@ -72,7 +73,7 @@ export const loginUser = createAsyncThunk(
   async (userData, { rejectWithValue }) => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_BACKEND_URL}/api/users/login`,
+        `${API_BASE_URL}/api/users/login`,
         userData
       );
       localStorage.setItem("userInfo", JSON.stringify(response.data.user));
@@ -93,7 +94,7 @@ export const registerUser = createAsyncThunk(
   async (userData, { rejectWithValue }) => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_BACKEND_URL}/api/users/register`,
+        `${API_BASE_URL}/api/users/register`,
         userData
       );
       localStorage.setItem("userInfo", JSON.stringify(response.data.user));
@@ -114,7 +115,7 @@ export const googleLogin = createAsyncThunk(
   async (tokenId, { rejectWithValue }) => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_BACKEND_URL}/api/users/google-auth`,
+        `${API_BASE_URL}/api/users/google-auth`,
         { tokenId }
       );
       localStorage.setItem("userInfo", JSON.stringify(response.data.user));
