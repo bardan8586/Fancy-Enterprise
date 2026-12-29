@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { toast } from 'sonner';
+import { API_BASE_URL } from "../../config/api";
 import { 
   FaCloudUploadAlt, 
   FaTimes, 
@@ -20,7 +21,7 @@ const ImageUpload = ({
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef(null);
 
-  const backendBaseUrl = import.meta.env.VITE_BACKEND_URL?.replace(/\/$/, '') || '';
+  const backendBaseUrl = API_BASE_URL;
   const resolveUrl = (pathOrUrl) => {
     if (!pathOrUrl) return '';
     // If already absolute (http/https), return as-is

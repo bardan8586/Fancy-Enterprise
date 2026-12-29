@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import login from "../assets/login.jpg";
+import login from "../assets/womens-collection.webp";
 import { loginUser, googleLogin } from "../redux/slices/authSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { mergeCart } from "../redux/slices/cartSlice";
@@ -18,20 +18,21 @@ const Login = () => {
   );
   const { cart } = useSelector((state) => state.cart);
   const [clientErrors, setClientErrors] = useState({});
+  const didMergeCart = useRef(false);
 
   // Get redirect parameter and check if it's checkout or something
   const redirect = new URLSearchParams(location.search).get("redirect") || "/";
   const isCheckoutRedirect = redirect.includes("checkout");
 
   useEffect(() => {
-    if (user) {
-      if (cart?.products.length > 0 && guestId) {
-        dispatch(mergeCart({ guestId, user })).then(() => {
-          navigate(isCheckoutRedirect ? "/checkout" : "/");
-        });
-      } else {
+    if (!user || didMergeCart.current) return;
+    didMergeCart.current = true;
+    if (cart?.products.length > 0 && guestId) {
+      dispatch(mergeCart({ guestId, user })).then(() => {
         navigate(isCheckoutRedirect ? "/checkout" : "/");
-      }
+      });
+    } else {
+      navigate(isCheckoutRedirect ? "/checkout" : "/");
     }
   }, [user, guestId, cart, navigate, isCheckoutRedirect, dispatch]);
 
@@ -164,18 +165,19 @@ const Login = () => {
             {loading ? "loading..." : "Sign In"}
           </button>
           
-          {/* Divider */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200"></div>
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-slate-500">Or continue with</span>
-            </div>
-          </div>
-
-          {/* Google Sign-In Button */}
-          <GoogleSignInButton onSuccess={handleGoogleCredentialResponse} />
+          {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+            <>
+              <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-200"></div>
+                </div>
+                <div className="relative flex justify-center text-sm">
+                  <span className="px-2 bg-white text-slate-500">Or continue with</span>
+                </div>
+              </div>
+              <GoogleSignInButton onSuccess={handleGoogleCredentialResponse} />
+            </>
+          )}
           
           <div className="mt-4 text-center">
             <Link

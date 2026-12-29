@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FaArrowLeft, FaLock, FaSpinner, FaCheckCircle } from 'react-icons/fa';
+import { API_BASE_URL } from "../config/api";
 
 const ResetPassword = () => {
   const { token } = useParams();
@@ -40,7 +41,7 @@ const ResetPassword = () => {
     setIsLoading(true);
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/users/reset-password/${token}`, {
+      const response = await fetch(`${API_BASE_URL}/api/users/reset-password/${token}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

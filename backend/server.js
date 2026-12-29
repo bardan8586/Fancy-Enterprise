@@ -3,20 +3,20 @@ const cors = require("cors");
 const morgan = require("morgan");
 const dotenv = require("dotenv");
 
-// Load environment variables first
 dotenv.config();
 
 const connectDB = require("./config/db");
+const { getDbStatus } = require("./config/db");
+const { seedIfEmpty } = require("./utils/seedDatabase");
+const crypto = require("crypto");
 
-// Import middleware
 const { errorHandler, notFound } = require("./middleware/errorHandler");
-const { 
-  generalLimiter, 
-  securityHeaders, 
-  sanitizeInput 
+const {
+  generalLimiter,
+  securityHeaders,
+  sanitizeInput,
 } = require("./middleware/security");
 
-// Import routes
 const userRoutes = require("./routes/userRoutes");
 const productRoutes = require("./routes/productRoutes");
 const cartRoutes = require("./routes/cartRoutes");
@@ -31,102 +31,97 @@ const uploadRoutes = require("./routes/uploadRoutes");
 const app = express();
 const path = require("path");
 
-// Trust proxy for accurate IP addresses
 app.set("trust proxy", 1);
-
-// Security middleware
 app.use(securityHeaders);
 
-// Serve static files from uploads directory with CORS headers
-app.use("/uploads", (req, res, next) => {
-  // Set CORS headers for images
-  const origin = req.headers.origin;
-  const allowedOrigins = [
+const normalizeOrigin = (value) =>
+  String(value || "")
+    .trim()
+    .replace(/\/$/, "");
+
+const allowedOrigins = () => {
+  const configured = [
     process.env.FRONTEND_URL,
+    ...(process.env.FRONTEND_URLS || "").split(","),
+  ]
+    .map(normalizeOrigin)
+    .filter(Boolean);
+
+  return [
+    ...configured,
     "http://localhost:5173",
     "http://localhost:3000",
     "http://localhost:5174",
     "http://127.0.0.1:5173",
     "http://127.0.0.1:3000",
-  ].filter(Boolean);
+  ];
+};
+
+app.use("/uploads", (req, res, next) => {
+  const origin = normalizeOrigin(req.headers.origin);
+  const origins = allowedOrigins();
 
   if (process.env.NODE_ENV === "production") {
-    if (origin === process.env.FRONTEND_URL) {
+    if (origin && origins.includes(origin)) {
       res.setHeader("Access-Control-Allow-Origin", origin);
     } else if (!origin) {
-      // Allow requests with no origin (direct image loads)
       res.setHeader("Access-Control-Allow-Origin", "*");
     }
   } else {
-    // In development, allow all origins
     res.setHeader("Access-Control-Allow-Origin", origin || "*");
   }
 
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Allow-Credentials", "true");
-  
-  // Handle preflight requests
+
   if (req.method === "OPTIONS") {
     return res.sendStatus(200);
   }
-  
+
   next();
 }, express.static(path.join(__dirname, "uploads")));
 
-// Request logging
 if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 } else {
   app.use(morgan("combined"));
 }
 
-// Body parsing middleware
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
-// CORS configuration
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow requests with no origin (like mobile apps, curl, Postman)
     if (!origin) {
       return callback(null, true);
     }
 
-    const allowedOrigins = [
-      process.env.FRONTEND_URL,
-      "http://localhost:5173", // Vite default
-      "http://localhost:3000", // React default
-      "http://localhost:5174", // Vite alternate
-      "http://127.0.0.1:5173",
-      "http://127.0.0.1:3000",
-    ].filter(Boolean); // Remove undefined values
+    const requestOrigin = normalizeOrigin(origin);
+    const origins = allowedOrigins();
 
-    // In production, be more strict - only allow configured FRONTEND_URL
     if (process.env.NODE_ENV === "production") {
-      const productionOrigin = process.env.FRONTEND_URL;
-      if (!productionOrigin) {
-        console.error("❌ ERROR: FRONTEND_URL is required in production!");
+      if (!process.env.FRONTEND_URL && !process.env.FRONTEND_URLS) {
+        console.error("FRONTEND_URL is required in production");
         return callback(new Error("Server misconfiguration: FRONTEND_URL not set"));
       }
-      if (origin === productionOrigin) {
+      if (origins.includes(requestOrigin)) {
         return callback(null, true);
       }
-      // Reject all other origins in production
       return callback(new Error("Not allowed by CORS"));
     }
 
-    // In development, allow all common localhost origins
-    if (allowedOrigins.includes(origin)) {
+    if (origins.includes(requestOrigin)) {
       return callback(null, true);
     }
 
-    // For development, also allow any localhost origin for flexibility
-    if (origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:")) {
+    if (
+      requestOrigin.startsWith("http://localhost:") ||
+      requestOrigin.startsWith("http://127.0.0.1:")
+    ) {
       return callback(null, true);
     }
 
-    // If origin doesn't match, reject it
     callback(new Error("Not allowed by CORS"));
   },
   credentials: true,
@@ -134,7 +129,6 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 
-// Cache control middleware - disable caching for API routes
 app.use("/api", (req, res, next) => {
   res.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
   res.set("Pragma", "no-cache");
@@ -142,31 +136,27 @@ app.use("/api", (req, res, next) => {
   next();
 });
 
-// Input sanitization
 app.use(sanitizeInput);
-
-// General rate limiting
 app.use(generalLimiter);
 
 const PORT = process.env.PORT || 3000;
-
-connectDB();
 
 app.get("/", (req, res) => {
   res.send("Welcome to Fancy API!");
 });
 
-// Health check endpoint
 app.get("/health", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Server is healthy",
+  const db = getDbStatus();
+  res.status(db.ready ? 200 : 503).json({
+    success: db.ready,
+    message: db.ready ? "Server is healthy" : "Database is not connected",
+    database: db.mode,
+    demoFallback: db.fallback,
     timestamp: new Date().toISOString(),
     environment: process.env.NODE_ENV || "development",
   });
 });
 
-// API routes
 app.use("/api/users", userRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
@@ -178,33 +168,58 @@ app.use("/api/admin/products", productAdminRoutes);
 app.use("/api/subscribe", subscribeRoutes);
 app.use("/api/upload", uploadRoutes);
 
-// 404 handler for unknown routes
 app.use(notFound);
-
-// Global error handler (must be last)
 app.use(errorHandler);
 
-// Start server
-const server = app.listen(PORT, () => {
-  console.log(`
-🚀 Server running in ${process.env.NODE_ENV || "development"} mode
-📍 URL: http://localhost:${PORT}
-🏥 Health check: http://localhost:${PORT}/health
-⏰ Started at: ${new Date().toISOString()}
+const startServer = async () => {
+  try {
+    const db = await connectDB();
+    if (!process.env.JWT_SECRET) {
+      if (db.fallback) {
+        process.env.JWT_SECRET = crypto.randomBytes(32).toString("hex");
+        console.warn("JWT_SECRET missing; generated a temporary demo secret");
+      } else {
+        console.error("JWT_SECRET is not defined in environment variables");
+        process.exit(1);
+      }
+    }
+    if (process.env.SEED_ON_START === "true" || db.fallback) {
+      const seedResult = await seedIfEmpty();
+      if (seedResult.seeded) {
+        console.log(`Seeded empty catalog with ${seedResult.products} products`);
+      }
+    }
+  } catch (err) {
+    console.error("MongoDB connection failed", err);
+    process.exit(1);
+  }
+
+  const server = app.listen(PORT, "0.0.0.0", () => {
+    console.log(`
+Server running in ${process.env.NODE_ENV || "development"} mode
+URL: http://0.0.0.0:${PORT}
+Health check: http://0.0.0.0:${PORT}/health
+Started at: ${new Date().toISOString()}
   `);
-});
-
-// Graceful shutdown handling
-process.on("SIGTERM", () => {
-  console.log("SIGTERM received. Shutting down gracefully...");
-  server.close(() => {
-    console.log("Process terminated");
   });
-});
 
-process.on("SIGINT", () => {
-  console.log("SIGINT received. Shutting down gracefully...");
-  server.close(() => {
-    console.log("Process terminated");
+  process.on("SIGTERM", () => {
+    console.log("SIGTERM received. Shutting down gracefully...");
+    server.close(() => {
+      console.log("Process terminated");
+    });
   });
-});
+
+  process.on("SIGINT", () => {
+    console.log("SIGINT received. Shutting down gracefully...");
+    server.close(() => {
+      console.log("Process terminated");
+    });
+  });
+};
+
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;

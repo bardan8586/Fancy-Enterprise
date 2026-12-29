@@ -6,6 +6,7 @@ import axios from "axios";
 import { getDisplayImage, getFallbackByCategory } from "../../utils/imageUtils";
 import { NewArrivalsSkeleton } from "../Common/LoadingStates";
 import OptimizedImage from "../Common/OptimizedImage";
+import { API_BASE_URL } from "../../config/api";
 const NewArrivals = () => {
   const scrollRef = useRef(null);
   // add scroll left which will be the initial position of the container
@@ -57,7 +58,7 @@ const NewArrivals = () => {
     let isMounted = true;
     setLoading(true);
     axios
-      .get(`${import.meta.env.VITE_BACKEND_URL}/api/products/new-arrivals`)
+      .get(`${API_BASE_URL}/api/products/new-arrivals`)
       .then((res) => {
         if (!isMounted) return;
         setNewArrivals(res.data || []);

@@ -1,49 +1,20 @@
-const mongoose = require("mongoose");
 const dotenv = require("dotenv");
-const Product = require("./models/Product");
-const User = require("./models/User");
-
-//const products = require("./data/products");
-
-const products = require("./data/product");
-const Cart = require("./models/Cart");
+const connectDB = require("./config/db");
+const { stopMemoryDb } = require("./config/db");
+const { seedDatabase } = require("./utils/seedDatabase");
 
 dotenv.config();
 
-// Connect to mongoDB
-mongoose.connect(process.env.MONGODB_URI);
-
-// Function to seed data
-
 const seedData = async () => {
   try {
-    // Clear existing data
-    await Product.deleteMany();
-    await User.deleteMany();
-    await Cart.deleteMany();
-    // await Checkout.deleteMany();
-    // await Order.deleteMany();
-
-    // Create a default admin User
-    const createdUser = await User.create({
-      name: "Admin User",
-      email: "admin@example.com",
-      password: "123456",
-      role: "admin",
-    });
-
-    // Assign the default user ID to each product
-    const userID = createdUser._id;
-
-    const sampleProducts = products.map((product) => {
-      return { ...product, user: userID };
-    });
-
-    // Insert the products into the database
-    await Product.insertMany(sampleProducts);
-
+    await connectDB();
+    const result = await seedDatabase({ reset: true });
     console.log("Product data seeded successfully!");
-    process.exit();
+    console.log(`Admin login: ${result.adminEmail}`);
+    console.log(`Customer login: ${result.customerEmail}`);
+    console.log(`Products: ${result.products}`);
+    await stopMemoryDb();
+    process.exit(0);
   } catch (error) {
     console.error("Error seeding the data:", error);
     process.exit(1);

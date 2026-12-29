@@ -12,9 +12,9 @@ const FilterSidebar = () => {
     material: [],
     brand: [],
     minPrice: 0,
-    maxPrice: 100,
+    maxPrice: 1000,
   });
-  const [priceRange, setPriceRange] = useState([0, 100]);
+  const [priceRange, setPriceRange] = useState([0, 1000]);
 
   const categories = ["Top Wear", "Bottom Wear"];
   const genders = ["Men", "Women"];
@@ -62,9 +62,9 @@ const FilterSidebar = () => {
       material: params.material ? params.material.split(",") : [],
       brand: params.brand ? params.brand.split(",") : [],
       minPrice: params.minPrice || 0,
-      maxPrice: params.maxPrice || 100,
+      maxPrice: params.maxPrice || 1000,
     });
-    setPriceRange([0, params.maxPrice || 100]);
+    setPriceRange([0, params.maxPrice || 1000]);
   }, [searchParams]);
 
   const handleFilterChange = (e) => {
@@ -221,7 +221,7 @@ const FilterSidebar = () => {
           type="range"
           name="priceRange"
           min={0}
-          max={100}
+          max={1000}
           value={priceRange[1]}
           onChange={(e) => {
             const newMax = parseInt(e.target.value);

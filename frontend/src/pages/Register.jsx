@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import register from "../assets/register.webp";
 import { registerUser, googleLogin } from "../redux/slices/authSlice";
@@ -19,20 +19,21 @@ const Register = () => {
   );
   const [clientErrors, setClientErrors] = useState({});
   const { cart } = useSelector((state) => state.cart);
+  const didMergeCart = useRef(false);
 
   // Get redirect parameter and check if it's checkout or something
   const redirect = new URLSearchParams(location.search).get("redirect") || "/";
   const isCheckoutRedirect = redirect.includes("checkout");
 
   useEffect(() => {
-    if (user) {
-      if (cart?.products.length > 0 && guestId) {
-        dispatch(mergeCart({ guestId, user })).then(() => {
-          navigate(isCheckoutRedirect ? "/checkout" : "/");
-        });
-      } else {
+    if (!user || didMergeCart.current) return;
+    didMergeCart.current = true;
+    if (cart?.products.length > 0 && guestId) {
+      dispatch(mergeCart({ guestId, user })).then(() => {
         navigate(isCheckoutRedirect ? "/checkout" : "/");
-      }
+      });
+    } else {
+      navigate(isCheckoutRedirect ? "/checkout" : "/");
     }
   }, [user, guestId, cart, navigate, isCheckoutRedirect, dispatch]);
 
@@ -72,6 +73,9 @@ const Register = () => {
       newErrors.password = "Password is required";
     } else if (password.length < 6) {
       newErrors.password = "Password must be at least 6 characters";
+    } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(password)) {
+      newErrors.password =
+        "Password must contain at least one lowercase letter, one uppercase letter, and one number";
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -101,11 +105,11 @@ const Register = () => {
           className="w-full max-w-md p-8 bg-white border rounded-lg shadow-sm"
         >
           <div className="flex justify-center mb-6">
-            <h2 className="text-xl font-medium">Rabbit</h2>
+            <h2 className="text-xl font-medium">Fancy</h2>
           </div>
-          <h2 className="mb-6 text-2xl font-bold text-center">Hey there! 👋🏻</h2>
+          <h2 className="mb-6 text-2xl font-bold text-center">Create your account</h2>
           <p className="mb-6 text-center">
-            Enter your username and password to Login.
+            Register to save your cart, wishlist, and orders.
           </p>
           {error && (
             <div className="p-3 mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg">
@@ -176,21 +180,22 @@ const Register = () => {
             {loading ? "loading..." : "Sign Up"}
           </button>
           
-          {/* Divider */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200"></div>
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">Or continue with</span>
-            </div>
-          </div>
-
-          {/* Google Sign-In Button */}
-          <GoogleSignInButton onSuccess={handleGoogleCredentialResponse} />
+          {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+            <>
+              <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-gray-200"></div>
+                </div>
+                <div className="relative flex justify-center text-sm">
+                  <span className="px-2 bg-white text-gray-500">Or continue with</span>
+                </div>
+              </div>
+              <GoogleSignInButton onSuccess={handleGoogleCredentialResponse} />
+            </>
+          )}
           
           <p className="mt-6 text-sm text-center">
-            Don't have an account?{" "}
+            Already have an account?{" "}
             <Link
               to={`/login?redirect=${encodeURIComponent(redirect)}`}
               className="text-blue-500"

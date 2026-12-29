@@ -76,10 +76,14 @@ const ProductDetails = ({ productId }) => {
         userId: user?._id,
       })
     )
-      .then(() => {
-        toast.success("Product added to cart!", {
-          duration: 1000,
-        });
+      .then((result) => {
+        if (addToCart.fulfilled.match(result)) {
+          toast.success("Product added to cart!", {
+            duration: 1000,
+          });
+        } else {
+          toast.error(result.payload?.message || "Could not add to cart");
+        }
       })
       .finally(() => {
         setIsButtonDisabled(false);
@@ -177,12 +181,21 @@ const ProductDetails = ({ productId }) => {
               <h1 className="mb-2 text-2xl font-semibold md:text-3xl">
                 {selectedProduct.name}
               </h1>
-              <p className="mb-1 text-lg text-gray-600 line-through">
-                {selectedProduct.originalPrice}
-              </p>
-              <p className="mb-2 text-xl text-gray-500">
-                {selectedProduct.price}
-              </p>
+              {selectedProduct.discountPrice &&
+              selectedProduct.discountPrice < selectedProduct.price ? (
+                <>
+                  <p className="mb-1 text-lg text-gray-600 line-through">
+                    ${selectedProduct.price}
+                  </p>
+                  <p className="mb-2 text-xl text-gray-500">
+                    ${selectedProduct.discountPrice}
+                  </p>
+                </>
+              ) : (
+                <p className="mb-2 text-xl text-gray-500">
+                  ${selectedProduct.price}
+                </p>
+              )}
               <p className="mb-4 text-gray-600">
                 {selectedProduct.description}
               </p>

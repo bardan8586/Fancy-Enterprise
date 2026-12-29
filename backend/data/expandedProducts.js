@@ -28,8 +28,8 @@ const expandedProducts = [
     collections: "Business",
     countInStock: 75,
     images: [
-      { url: "https://images.unsplash.com/photo-1566479179817-c0b3d8dcd2c6?auto=format&fit=crop&w=600&q=85", altText: "Professional Navy Blazer" },
-      { url: "https://images.unsplash.com/photo-1594938374547-288c60c60c84?auto=format&fit=crop&w=600&q=85", altText: "Blazer Side View" }
+      { url: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=600&q=85", altText: "Professional Navy Blazer" },
+      { url: "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=600&q=85", altText: "Professional Navy Blazer detail" }
     ],
     category: "Top Wear",
     gender: "Men",
@@ -48,8 +48,8 @@ const expandedProducts = [
     collections: "Casual",
     countInStock: 120,
     images: [
-      { url: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=85", altText: "Casual Button-Down Shirt" },
-      { url: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=600&q=85", altText: "Shirt Detail" }
+      { url: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=600&q=85", altText: "Casual Button-Down Shirt" },
+      { url: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=600&q=85", altText: "Casual Button-Down Shirt detail" }
     ],
     category: "Top Wear",
     gender: "Men",
@@ -68,8 +68,8 @@ const expandedProducts = [
     collections: "Luxury",
     countInStock: 30,
     images: [
-      { url: "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=600&q=85", altText: "Premium Cashmere Sweater" },
-      { url: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=600&q=85", altText: "Cashmere Texture" }
+      { url: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=600&q=85", altText: "Premium Cashmere Sweater" },
+      { url: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=600&q=85", altText: "Cashmere Texture" }
     ],
     category: "Top Wear",
     gender: "Men",
@@ -89,7 +89,7 @@ const expandedProducts = [
     countInStock: 90,
     images: [
       { url: "https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=600&q=85", altText: "Streetwear Oversized Hoodie" },
-      { url: "https://images.unsplash.com/photo-1556821840-3a9fbc86b7c0?auto=format&fit=crop&w=600&q=85", altText: "Hoodie Back View" }
+      { url: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=600&q=85", altText: "Hoodie Back View" }
     ],
     category: "Top Wear",
     gender: "Men",
@@ -110,7 +110,7 @@ const expandedProducts = [
     collections: "Business",
     countInStock: 60,
     images: [
-      { url: "https://images.unsplash.com/photo-1506629905607-bb019664ea75?auto=format&fit=crop&w=600&q=85", altText: "Classic Dress Trousers" },
+      { url: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=600&q=85", altText: "Classic Dress Trousers" },
       { url: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=600&q=85", altText: "Trouser Detail" }
     ],
     category: "Bottom Wear",
@@ -130,8 +130,8 @@ const expandedProducts = [
     collections: "Casual",
     countInStock: 100,
     images: [
-      { url: "https://images.unsplash.com/photo-1582552938357-32b906df40cb?auto=format&fit=crop&w=600&q=85", altText: "Premium Denim Jeans" },
-      { url: "https://images.unsplash.com/photo-1541840031508-326b77c9a17e?auto=format&fit=crop&w=600&q=85", altText: "Denim Detail" }
+      { url: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=600&q=85", altText: "Premium Denim Jeans" },
+      { url: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=85", altText: "Premium Denim Jeans detail" }
     ],
     category: "Bottom Wear",
     gender: "Men",
@@ -172,8 +172,8 @@ const expandedProducts = [
     collections: "Business",
     countInStock: 45,
     images: [
-      { url: "https://images.unsplash.com/photo-1594633313593-bab3825d0caf?auto=format&fit=crop&w=600&q=85", altText: "Elegant Silk Blouse" },
-      { url: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?auto=format&fit=crop&w=600&q=85", altText: "Silk Detail" }
+      { url: "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=600&q=85", altText: "Elegant Silk Blouse" },
+      { url: "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=600&q=85", altText: "Elegant Silk Blouse detail" }
     ],
     category: "Top Wear",
     gender: "Women",
@@ -192,7 +192,7 @@ const expandedProducts = [
     collections: "Luxury",
     countInStock: 35,
     images: [
-      { url: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?auto=format&fit=crop&w=600&q=85", altText: "Cashmere V-Neck Sweater" },
+      { url: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=600&q=85", altText: "Cashmere V-Neck Sweater" },
       { url: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=600&q=85", altText: "Sweater Detail" }
     ],
     category: "Top Wear",
@@ -212,8 +212,8 @@ const expandedProducts = [
     collections: "Business",
     countInStock: 50,
     images: [
-      { url: "https://images.unsplash.com/photo-1594633313593-bab3825d0caf?auto=format&fit=crop&w=600&q=85", altText: "Designer Blazer Jacket" },
-      { url: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=85", altText: "Blazer Detail" }
+      { url: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=85", altText: "Designer Blazer Jacket" },
+      { url: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=85", altText: "Designer Blazer Jacket detail" }
     ],
     category: "Top Wear",
     gender: "Women",
@@ -236,7 +236,7 @@ const expandedProducts = [
       { url: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?auto=format&fit=crop&w=600&q=85", altText: "T-Shirt Detail" }
     ],
     category: "Top Wear",
-    gender: "Women",
+    gender: "Men",
     sizes: ["XS", "S", "M", "L", "XL"],
     colors: ["White", "Black", "Pink", "Blue"],
     material: "Cotton",
@@ -255,7 +255,7 @@ const expandedProducts = [
     countInStock: 70,
     images: [
       { url: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=600&q=85", altText: "High-Waisted Trousers" },
-      { url: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=85", altText: "Trouser Detail" }
+      { url: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=85", altText: "High-Waisted Trousers detail" }
     ],
     category: "Bottom Wear",
     gender: "Women",
@@ -274,8 +274,8 @@ const expandedProducts = [
     collections: "Casual",
     countInStock: 95,
     images: [
-      { url: "https://images.unsplash.com/photo-1582552938357-32b906df40cb?auto=format&fit=crop&w=600&q=85", altText: "Designer Skinny Jeans" },
-      { url: "https://images.unsplash.com/photo-1541840031508-326b77c9a17e?auto=format&fit=crop&w=600&q=85", altText: "Jeans Detail" }
+      { url: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=85", altText: "Designer Skinny Jeans" },
+      { url: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=600&q=85", altText: "Designer Skinny Jeans detail" }
     ],
     category: "Bottom Wear",
     gender: "Women",
@@ -294,8 +294,8 @@ const expandedProducts = [
     collections: "Casual",
     countInStock: 60,
     images: [
-      { url: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=600&q=85", altText: "Flowy Midi Skirt" },
-      { url: "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=600&q=85", altText: "Skirt Movement" }
+      { url: "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=600&q=85", altText: "Flowy Midi Skirt" },
+      { url: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=85", altText: "Flowy Midi Skirt detail" }
     ],
     category: "Bottom Wear",
     gender: "Women",
@@ -315,7 +315,7 @@ const expandedProducts = [
     countInStock: 85,
     images: [
       { url: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=85", altText: "Classic A-Line Skirt" },
-      { url: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=85", altText: "A-Line Style" }
+      { url: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=600&q=85", altText: "Classic A-Line Skirt detail" }
     ],
     category: "Bottom Wear",
     gender: "Women",
@@ -336,8 +336,8 @@ const expandedProducts = [
     collections: "Formal",
     countInStock: 25,
     images: [
-      { url: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=85", altText: "Elegant Red Evening Gown" },
-      { url: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=600&q=85", altText: "Evening Gown Detail" }
+      { url: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=85", altText: "Elegant Red Evening Gown" },
+      { url: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=85", altText: "Elegant Red Evening Gown detail" }
     ],
     category: "Top Wear",
     gender: "Women",
@@ -356,8 +356,8 @@ const expandedProducts = [
     collections: "Luxury",
     countInStock: 40,
     images: [
-      { url: "https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=600&q=85", altText: "Italian Leather Loafers" },
-      { url: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?auto=format&fit=crop&w=600&q=85", altText: "Leather Detail" }
+      { url: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=85", altText: "Italian Leather Loafers" },
+      { url: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=85", altText: "Italian Leather Loafers detail" }
     ],
     category: "Footwear",
     gender: "Men",
@@ -376,8 +376,8 @@ const expandedProducts = [
     collections: "Luxury",
     countInStock: 55,
     images: [
-      { url: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=85", altText: "Designer Silk Scarf" },
-      { url: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=600&q=85", altText: "Silk Pattern" }
+      { url: "https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=600&q=85", altText: "Designer Silk Scarf" },
+      { url: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=85", altText: "Designer Silk Scarf detail" }
     ],
     category: "Accessories",
     gender: "Women",

@@ -4,9 +4,8 @@ import { getDisplayImage } from "../../utils/imageUtils";
 import { ProductGridSkeleton } from "../Common/LoadingStates";
 import OptimizedImage from "../Common/OptimizedImage";
 import { useDispatch, useSelector } from "react-redux";
-import { addToWishlist, removeFromWishlist, fetchWishlist } from "../../redux/slices/wishlistSlice";
+import { addToWishlist, removeFromWishlist } from "../../redux/slices/wishlistSlice";
 import { HiHeart, HiOutlineHeart } from "react-icons/hi2";
-import { useEffect } from "react";
 import { toast } from "sonner";
 
 const ProductCard = ({ product, index }) => {
@@ -14,12 +13,6 @@ const ProductCard = ({ product, index }) => {
   const { user } = useSelector((state) => state.auth);
   const { items: wishlistItems } = useSelector((state) => state.wishlist);
   const isInWishlist = wishlistItems.some((item) => item._id === product._id);
-
-  useEffect(() => {
-    if (user) {
-      dispatch(fetchWishlist());
-    }
-  }, [user, dispatch]);
 
   const handleWishlistToggle = async (e) => {
     e.preventDefault();
@@ -130,7 +123,7 @@ const ProductCard = ({ product, index }) => {
             </div>
 
             {/* Rating Stars (if available) */}
-            {product.rating && (
+            {product.rating > 0 && (
               <div className="flex items-center mt-2">
                 <div className="flex items-center">
                   {[...Array(5)].map((_, i) => (

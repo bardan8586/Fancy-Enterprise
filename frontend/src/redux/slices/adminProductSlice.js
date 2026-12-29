@@ -1,7 +1,8 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
+import { API_BASE_URL } from "../../config/api";
 
-const API_URL = `${import.meta.env.VITE_BACKEND_URL}`;
+const API_URL = `${API_BASE_URL}`;
 
 // Helper function to get fresh token
 const getAuthHeaders = () => ({

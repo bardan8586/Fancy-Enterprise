@@ -60,7 +60,11 @@ const CollectionPage = () => {
         <FilterSidebar />
       </div>
       <div className="flex-grow p-4">
-        <h2 className="mb-4 text-2xl uppercase">All Collection</h2>
+        <h2 className="mb-4 text-2xl uppercase">
+          {queryParams.gender
+            ? `${queryParams.gender} Collection`
+            : queryParams.category || "All Collection"}
+        </h2>
 
         {/* Sort Options */}
         <SortOptions />

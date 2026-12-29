@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
+import { API_BASE_URL } from "../../config/api";
 
 // Helper function to get fresh token
 const getAuthHeaders = () => ({
@@ -12,7 +13,7 @@ export const fetchAllOrders = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await axios.get(
-        `${import.meta.env.VITE_BACKEND_URL}/api/admin/orders`,
+        `${API_BASE_URL}/api/admin/orders`,
         {
           headers: getAuthHeaders(),
         }
@@ -30,7 +31,7 @@ export const updateOrderStatus = createAsyncThunk(
   async ({ id, status }, { rejectWithValue }) => {
     try {
       const response = await axios.put(
-        `${import.meta.env.VITE_BACKEND_URL}/api/admin/orders/${id}`,
+        `${API_BASE_URL}/api/admin/orders/${id}`,
         { status },
         {
           headers: getAuthHeaders(),
@@ -49,7 +50,7 @@ export const deleteOrder = createAsyncThunk(
   async (id, { rejectWithValue }) => {
     try {
       await axios.delete(
-        `${import.meta.env.VITE_BACKEND_URL}/api/admin/orders/${id}`,
+        `${API_BASE_URL}/api/admin/orders/${id}`,
         {
           headers: getAuthHeaders(),
         }

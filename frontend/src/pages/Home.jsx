@@ -9,18 +9,19 @@ import ProductGrid from "../components/Products/ProductGrid";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchProductsByFilters } from "../redux/slices/productsSlice";
 import axios from "axios";
+import { API_BASE_URL } from "../config/api";
 
 const Home = () => {
   const dispatch = useDispatch();
   const { products, loading, error } = useSelector((state) => state.products);
   const [bestSellerProduct, setBestSellerProduct] = useState(null);
+  const [bestSellerError, setBestSellerError] = useState("");
 
   useEffect(() => {
     // Fetch products for a specific collection
     dispatch(
       fetchProductsByFilters({
         gender: "Women",
-        category: "Bottom Wear",
         limit: 8,
       })
     );
@@ -28,11 +29,12 @@ const Home = () => {
     const fetchBestSeller = async () => {
       try {
         const response = await axios.get(
-          `${import.meta.env.VITE_BACKEND_URL}/api/products/best-seller`
+          `${API_BASE_URL}/api/products/best-seller`
         );
         setBestSellerProduct(response.data);
       } catch (error) {
         console.error(error);
+        setBestSellerError("Best seller is unavailable right now.");
       }
     };
     fetchBestSeller();
@@ -49,12 +51,14 @@ const Home = () => {
       {bestSellerProduct ? (
         <ProductDetails productId={bestSellerProduct._id} />
       ) : (
-        <p className="text-center">Loading best seller product ...</p>
+        <p className="text-center">
+          {bestSellerError || "Loading best seller product ..."}
+        </p>
       )}
 
       <div className="container mx-auto">
         <h2 className="mb-4 text-3xl font-bold text-center">
-          Top Wears for Women
+          Featured for Women
         </h2>
         <ProductGrid products={products} loading={loading} error={error} />
       </div>

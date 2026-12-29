@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FaArrowLeft, FaEnvelope, FaSpinner } from 'react-icons/fa';
+import { API_BASE_URL } from "../config/api";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
@@ -19,7 +20,7 @@ const ForgotPassword = () => {
     setIsLoading(true);
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/users/forgot-password`, {
+      const response = await fetch(`${API_BASE_URL}/api/users/forgot-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
+import { API_BASE_URL } from "../../config/api";
 
 // Get user's wishlist
 export const fetchWishlist = createAsyncThunk(
@@ -12,7 +13,7 @@ export const fetchWishlist = createAsyncThunk(
       }
 
       const response = await axios.get(
-        `${import.meta.env.VITE_BACKEND_URL}/api/users/wishlist`,
+        `${API_BASE_URL}/api/users/wishlist`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -39,7 +40,7 @@ export const addToWishlist = createAsyncThunk(
       }
 
       const response = await axios.post(
-        `${import.meta.env.VITE_BACKEND_URL}/api/users/wishlist`,
+        `${API_BASE_URL}/api/users/wishlist`,
         { productId },
         {
           headers: {
@@ -67,7 +68,7 @@ export const removeFromWishlist = createAsyncThunk(
       }
 
       const response = await axios.delete(
-        `${import.meta.env.VITE_BACKEND_URL}/api/users/wishlist/${productId}`,
+        `${API_BASE_URL}/api/users/wishlist/${productId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

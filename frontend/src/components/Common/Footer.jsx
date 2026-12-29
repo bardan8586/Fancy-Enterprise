@@ -4,19 +4,20 @@ import { RiTwitterXLine } from "react-icons/ri";
 import { TbBrandMeta } from "react-icons/tb";
 import { FiPhoneCall } from "react-icons/fi";
 import { Link } from "react-router-dom";
+import { API_BASE_URL } from "../../config/api";
 
 const shopLinks = [
-  { label: "Women's Top Wear", href: "#" },
-  { label: "Women's Bottom Wear", href: "#" },
-  { label: "Men's Top Wear", href: "#" },
-  { label: "Men's Bottom Wear", href: "#" },
+  { label: "Women's Top Wear", href: "/collections/all?gender=Women&category=Top Wear" },
+  { label: "Women's Bottom Wear", href: "/collections/all?gender=Women&category=Bottom Wear" },
+  { label: "Men's Top Wear", href: "/collections/all?gender=Men&category=Top Wear" },
+  { label: "Men's Bottom Wear", href: "/collections/all?gender=Men&category=Bottom Wear" },
 ];
 
 const supportLinks = [
-  { label: "Help & FAQs", href: "#" },
-  { label: "Order Tracking", href: "#" },
-  { label: "Gift Cards", href: "#" },
-  { label: "Returns Portal", href: "#" },
+  { label: "Shop collections", href: "/collections/all" },
+  { label: "Order tracking", href: "/my-orders" },
+  { label: "Sign in", href: "/login" },
+  { label: "Create account", href: "/register" },
 ];
 
 const socialLinks = [
@@ -32,7 +33,7 @@ const Footer = () => {
   const [errorMessage, setErrorMessage] = useState("");
 
   const backendBaseUrl =
-    import.meta.env.VITE_BACKEND_URL?.replace(/\/$/, "") || "";
+    API_BASE_URL;
 
   const handleSubscribe = async (e) => {
     e.preventDefault();
