@@ -15,7 +15,7 @@ const FeaturedCollection = () => {
           </h2>
           <p className="mb-6 text-lg text-gray-600">
             Discover high quality, comfortable clothing that effortlessly blends
-            fashon and function. Designed to make you look and feel great every
+            fashion and function. Designed to make you look and feel great every
             day.
           </p>
           <Link

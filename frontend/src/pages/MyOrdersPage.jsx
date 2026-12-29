@@ -7,17 +7,35 @@ const MyOrdersPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { orders, loading, error } = useSelector((state) => state.orders);
+  const { user } = useSelector((state) => state.auth);
 
   useEffect(() => {
+    if (!user) {
+      navigate("/login?redirect=/my-orders");
+      return;
+    }
     dispatch(fetchUserOrders());
-  }, [dispatch]);
+  }, [dispatch, navigate, user]);
 
   const handleRowClick = (orderId) => {
     navigate(`/order/${orderId}`);
   };
 
-  if (loading) return <p>Loading ...</p>;
-  if (error) return <p>Error: {error}</p>;
+  if (!user) {
+    return (
+      <p className="px-4 py-16 text-center text-gray-600">
+        Sign in to view your orders.
+      </p>
+    );
+  }
+  if (loading) return <p className="px-4 py-16 text-center">Loading orders...</p>;
+  if (error) {
+    return (
+      <p className="px-4 py-16 text-center text-gray-600">
+        {typeof error === "string" ? error : error.message || "Could not load orders."}
+      </p>
+    );
+  }
 
   return (
     <div className="p-4 mx-auto max-w-7xl sm:p-6">

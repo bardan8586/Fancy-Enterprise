@@ -6,21 +6,21 @@ const Topbar = () => {
     <div className="text-white bg-ecomm-purple">
       <div className="container flex items-center justify-between px-4 py-3 mx-auto">
         <div className="items-center hidden space-x-4 md:flex">
-          <a href="#" className="hover:text-gray-300">
+          <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" className="hover:text-gray-300">
             <TbBrandMeta className="w-5 h-5" />
           </a>
 
-          <a href="#" className="hover:text-gray-300">
+          <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" className="hover:text-gray-300">
             <IoLogoInstagram className="w-5 h-5" />
           </a>
 
-          <a href="#" className="hover:text-gray-300">
+          <a href="https://www.twitter.com" target="_blank" rel="noopener noreferrer" className="hover:text-gray-300">
             <RiTwitterXLine className="w-4 h-4" />
           </a>
         </div>
         <div className="flex-grow text-sm text-center">
           <span>
-            We ship our products worldwide- Very Fast and Reiable Shopping
+            We ship our products worldwide. Fast and reliable shopping.
           </span>
         </div>
         <div className="hidden text-sm md:block text-white/70">

@@ -2,7 +2,9 @@
 
 Fancy Enterprise is a full-stack e-commerce demo: React, Redux Toolkit, Express, MongoDB, and JWT auth.
 
-The previous public demo at `https://d1byhkw9eqezvg.cloudfront.net/` no longer connects. The current hosted frontend is `https://fancy-enterprise.vercel.app`. It still needs a working API and database before a founder demo.
+The previous public demo at `https://d1byhkw9eqezvg.cloudfront.net/` no longer connects. The current hosted frontend is `https://fancy-enterprise.vercel.app`. Production `/login` still 404s until this branch is merged, because Vercel needs the SPA rewrite. The Render API currently crashes because MongoDB Atlas host `cluster0.i9ke73s.mongodb.net` has no SRV record.
+
+This branch can start without that Atlas cluster. If the configured MongoDB host is unreachable, the API starts a seeded in-memory demo database with the catalog and demo accounts.
 
 ## What works in the app
 
@@ -19,16 +21,15 @@ If `VITE_PAYPAL_CLIENT_ID` is set, checkout can show the PayPal button. That cli
 
 ## Local setup
 
-1. Start MongoDB locally, or set `MONGODB_URI` to a reachable MongoDB database.
+1. Start MongoDB locally, or leave `MONGODB_URI` pointing at an unreachable host and let the demo fallback start.
 
 2. Backend
 
 ```bash
 cd backend
 cp .env.example .env
-# set MONGODB_URI and JWT_SECRET
+# set JWT_SECRET. MONGODB_URI is optional when DEMO_DB_FALLBACK is not false
 npm install
-npm run seed
 npm start
 ```
 
@@ -50,7 +51,7 @@ Open `http://localhost:5173`.
 - Customer: `demo@example.com` / `Demo1234`
 - Admin: `admin@example.com` / `123456`
 
-These are local seed accounts, not production secrets.
+These are demo seed accounts, not production secrets.
 
 ## Environment variables
 
@@ -60,19 +61,16 @@ Use the placeholder files only. Do not commit real `.env` files.
 - Backend: `backend/.env.example`
 - Frontend: `frontend/.env.example`
 
-Required backend values:
+Backend values:
 
-- `MONGODB_URI`
-- `JWT_SECRET`
+- `JWT_SECRET` required unless the demo memory database is active
+- `MONGODB_URI` optional when demo fallback is enabled
 - `PORT`
 - `FRONTEND_URL` in production, for CORS
 - `NODE_ENV`
-
-Optional:
-
 - `SEED_ON_START=true` seeds sample products and demo users when the catalog is empty
-- `FRONTEND_URLS` comma-separated extra CORS origins
-- Cloudinary, email, and Google keys
+- `DEMO_DB_FALLBACK=true` starts a seeded in-memory MongoDB if the configured host is unreachable. Set `false` to disable fallback.
+- Optional: `FRONTEND_URLS`, Cloudinary, email, and Google keys
 
 Required frontend value:
 
@@ -87,13 +85,9 @@ Optional frontend values:
 
 This repo already has a Vercel frontend and a Render API. Do not create paid services for the demo.
 
-### 1. Database
+The in-memory demo database is ephemeral. Render restarts and free-tier sleep wipe carts, orders, and newly registered users. The catalog and demo accounts are reseeded on boot. That is enough for a founder walkthrough. It is not a persistent store.
 
-Create a free MongoDB Atlas cluster, allow Render IPs (or `0.0.0.0/0` for a demo), and copy the connection string.
-
-The current Render API fails because `cluster0.i9ke73s.mongodb.net` no longer has a MongoDB SRV record. Update `MONGODB_URI` on Render after the new cluster exists.
-
-### 2. Backend on Render
+### 1. Backend on Render
 
 Existing service: `fancy-enterprise-api`
 
@@ -102,18 +96,21 @@ Existing service: `fancy-enterprise-api`
 - Start command: `npm start`
 - Health check path: `/health`
 
-Environment variables:
+Environment variables already expected on the existing service:
 
-- `MONGODB_URI` = Atlas connection string
-- `JWT_SECRET` = long random string
-- `NODE_ENV` = `production`
-- `FRONTEND_URL` = `https://fancy-enterprise.vercel.app`
-- `SEED_ON_START` = `true` for the first boot of an empty database
+- `JWT_SECRET`
+- `NODE_ENV=production`
+- `FRONTEND_URL=https://fancy-enterprise.vercel.app`
 - `PORT` is provided by Render
 
-After the first successful seed, set `SEED_ON_START` back to `false` if you do not want empty-catalog seeding on later boots. The seed helper does not wipe a catalog that already has products.
+`MONGODB_URI` can stay as the old Atlas string. After this branch is deployed, a failed Atlas connection falls back to the seeded demo database. No new database account is required.
 
-### 3. Frontend on Vercel
+Optional:
+
+- `SEED_ON_START=true`
+- `DEMO_DB_FALLBACK=true` (default when unset)
+
+### 2. Frontend on Vercel
 
 Existing project: `fancy-enterprise`
 
@@ -124,18 +121,18 @@ Existing project: `fancy-enterprise`
 
 Environment variables:
 
-- `VITE_BACKEND_URL` = `https://fancy-enterprise-api.onrender.com`
+- `VITE_BACKEND_URL=https://fancy-enterprise-api.onrender.com`
 - Optional: `VITE_GOOGLE_CLIENT_ID`, `VITE_PAYPAL_CLIENT_ID`
 
 `frontend/vercel.json` rewrites client routes to `index.html`. Without that rewrite, `/login` and collection URLs return 404.
 
-Redeploy the frontend after changing `VITE_BACKEND_URL`, because Vite bakes that value in at build time.
+### 3. What still has to happen before the public URL works
 
-### 4. After both deploys
+1. Merge this pull request. Render and Vercel auto-deploy from `main`.
+2. Wait for the Render API deploy to finish and open `https://fancy-enterprise-api.onrender.com/health`. Confirm `"success": true`.
+3. Wait for the Vercel frontend deploy, then open `https://fancy-enterprise.vercel.app/login`.
 
-1. Open `https://fancy-enterprise-api.onrender.com/health` and confirm `"success": true`.
-2. Open `https://fancy-enterprise.vercel.app`.
-3. Browse a collection, open a product, add to cart, register or log in with the seed customer.
+No new Atlas cluster is required for the demo fallback. A host setting change is not required if the current Render env vars stay in place.
 
 Render free services sleep after idle time. The first API request after sleep can take up to a minute.
 
@@ -154,6 +151,7 @@ npm test -- --run
 ## Limitations
 
 - Payments are recorded in the app. Stripe and PayPal provider webhooks are not implemented.
+- The demo memory database is not persistent across Render restarts.
 - Google Sign-In needs matching Google client IDs on the frontend and backend.
 - Image upload to Cloudinary needs Cloudinary keys. Catalog seed images use public URLs.
 - Production still needs secret management, monitoring, and tighter security headers before a public store launch.

@@ -2,12 +2,13 @@ const express = require("express");
 const cors = require("cors");
 const morgan = require("morgan");
 const dotenv = require("dotenv");
-const mongoose = require("mongoose");
 
 dotenv.config();
 
 const connectDB = require("./config/db");
+const { getDbStatus } = require("./config/db");
 const { seedIfEmpty } = require("./utils/seedDatabase");
+const crypto = require("crypto");
 
 const { errorHandler, notFound } = require("./middleware/errorHandler");
 const {
@@ -145,10 +146,12 @@ app.get("/", (req, res) => {
 });
 
 app.get("/health", (req, res) => {
-  const dbReady = mongoose.connection.readyState === 1;
-  res.status(dbReady ? 200 : 503).json({
-    success: dbReady,
-    message: dbReady ? "Server is healthy" : "Database is not connected",
+  const db = getDbStatus();
+  res.status(db.ready ? 200 : 503).json({
+    success: db.ready,
+    message: db.ready ? "Server is healthy" : "Database is not connected",
+    database: db.mode,
+    demoFallback: db.fallback,
     timestamp: new Date().toISOString(),
     environment: process.env.NODE_ENV || "development",
   });
@@ -169,14 +172,18 @@ app.use(notFound);
 app.use(errorHandler);
 
 const startServer = async () => {
-  if (!process.env.JWT_SECRET) {
-    console.error("JWT_SECRET is not defined in environment variables");
-    process.exit(1);
-  }
-
   try {
-    await connectDB();
-    if (process.env.SEED_ON_START === "true") {
+    const db = await connectDB();
+    if (!process.env.JWT_SECRET) {
+      if (db.fallback) {
+        process.env.JWT_SECRET = crypto.randomBytes(32).toString("hex");
+        console.warn("JWT_SECRET missing; generated a temporary demo secret");
+      } else {
+        console.error("JWT_SECRET is not defined in environment variables");
+        process.exit(1);
+      }
+    }
+    if (process.env.SEED_ON_START === "true" || db.fallback) {
       const seedResult = await seedIfEmpty();
       if (seedResult.seeded) {
         console.log(`Seeded empty catalog with ${seedResult.products} products`);

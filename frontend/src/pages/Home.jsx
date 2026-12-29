@@ -15,6 +15,7 @@ const Home = () => {
   const dispatch = useDispatch();
   const { products, loading, error } = useSelector((state) => state.products);
   const [bestSellerProduct, setBestSellerProduct] = useState(null);
+  const [bestSellerError, setBestSellerError] = useState("");
 
   useEffect(() => {
     // Fetch products for a specific collection
@@ -33,6 +34,7 @@ const Home = () => {
         setBestSellerProduct(response.data);
       } catch (error) {
         console.error(error);
+        setBestSellerError("Best seller is unavailable right now.");
       }
     };
     fetchBestSeller();
@@ -49,7 +51,9 @@ const Home = () => {
       {bestSellerProduct ? (
         <ProductDetails productId={bestSellerProduct._id} />
       ) : (
-        <p className="text-center">Loading best seller product ...</p>
+        <p className="text-center">
+          {bestSellerError || "Loading best seller product ..."}
+        </p>
       )}
 
       <div className="container mx-auto">

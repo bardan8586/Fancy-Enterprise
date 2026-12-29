@@ -14,10 +14,10 @@ const shopLinks = [
 ];
 
 const supportLinks = [
-  { label: "Help & FAQs", href: "#" },
-  { label: "Order Tracking", href: "#" },
-  { label: "Gift Cards", href: "#" },
-  { label: "Returns Portal", href: "#" },
+  { label: "Shop collections", href: "/collections/all" },
+  { label: "Order tracking", href: "/my-orders" },
+  { label: "Sign in", href: "/login" },
+  { label: "Create account", href: "/register" },
 ];
 
 const socialLinks = [

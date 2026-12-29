@@ -17,7 +17,7 @@ export const fetchUserOrders = createAsyncThunk(
       );
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(error.response?.data || { message: "Could not load orders" });
     }
   }
 );
@@ -37,7 +37,7 @@ export const fetchOrderDetails = createAsyncThunk(
       );
       return response.data;
     } catch (error) {
-      rejectWithValue(error.response.data);
+      return rejectWithValue(error.response?.data || { message: "Could not load order" });
     }
   }
 );
@@ -65,7 +65,7 @@ const orderSlice = createSlice({
       })
       .addCase(fetchUserOrders.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload.message;
+        state.error = action.payload?.message || "Could not load orders";
       })
       //   Fetch order details
       .addCase(fetchOrderDetails.pending, (state) => {
@@ -78,7 +78,7 @@ const orderSlice = createSlice({
       })
       .addCase(fetchOrderDetails.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload.message;
+        state.error = action.payload?.message || "Could not load orders";
       });
   },
 });

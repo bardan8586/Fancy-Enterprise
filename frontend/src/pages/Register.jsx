@@ -105,11 +105,11 @@ const Register = () => {
           className="w-full max-w-md p-8 bg-white border rounded-lg shadow-sm"
         >
           <div className="flex justify-center mb-6">
-            <h2 className="text-xl font-medium">Rabbit</h2>
+            <h2 className="text-xl font-medium">Fancy</h2>
           </div>
-          <h2 className="mb-6 text-2xl font-bold text-center">Hey there! 👋🏻</h2>
+          <h2 className="mb-6 text-2xl font-bold text-center">Create your account</h2>
           <p className="mb-6 text-center">
-            Enter your username and password to Login.
+            Register to save your cart, wishlist, and orders.
           </p>
           {error && (
             <div className="p-3 mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg">
@@ -195,7 +195,7 @@ const Register = () => {
           )}
           
           <p className="mt-6 text-sm text-center">
-            Don't have an account?{" "}
+            Already have an account?{" "}
             <Link
               to={`/login?redirect=${encodeURIComponent(redirect)}`}
               className="text-blue-500"
